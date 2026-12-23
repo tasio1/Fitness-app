@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"><title>November Strength · Version 3</title><link rel="stylesheet" href="style.css"><script defer src="plan.js"></script><script defer src="db.js"></script><script defer src="app.js"></script></head><body>
+<main><header><div><div class="eyebrow">November Strength · Version 3 · 12 weeks</div><h1>Your training.</h1></div><span id="status" role="status" aria-live="polite">Opening database…</span></header>
+<p id="dbBanner" role="status"></p>
+<div class="tools"><button type="button" id="export" disabled>Export private backup</button><label for="importFile">Import backup<input type="file" id="importFile" accept=".json,application/json" disabled></label></div>
+<p class="day-hint">Stored in this browser’s IndexedDB. Export a backup before clearing Chrome data or changing phones.</p>
+<div id="app" hidden>
+<p id="progress"></p><nav id="weeks" role="tablist" aria-label="Training week"></nav><p id="dates" class="sub"></p><nav id="days" role="tablist" aria-label="Workout"></nav><div class="note" id="weekNote"></div><h2 id="heading"></h2><p id="dayStatus" class="day-status" role="status"></p><section id="exercises" aria-label="Exercise log"></section><button type="button" id="submitDay" class="submit"></button><p class="day-hint" id="dayHint"></p>
+</div></main><div id="celebration" class="celebration" hidden role="status" aria-live="polite"><div class="prize"><span class="trophy" aria-hidden="true">🏆</span><strong>Day complete!</strong><p>You showed up. You did it.</p></div></div></body></html>

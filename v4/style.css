@@ -12,3 +12,11 @@
 .sr-only,body:not(.recovery-mode) #status:not(.visible-status),body:not(.recovery-mode) #dbBanner:not(.warn){position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;border:0!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap}
 #recoveryTools[hidden],#trainerExport[hidden]{display:none!important}
 #trainerExport{margin-top:8px}#trainerExport #export{width:100%;text-align:left;padding:14px 18px;font-size:16px;min-height:48px}
+/* Compact set rows: displayed RPE is a suggestion, not a logged result. */
+#exercises .grid{grid-template-columns:38px minmax(0,1.05fr) minmax(0,.85fr) minmax(47px,.5fr);gap:6px;max-width:100%;align-items:center}
+#exercises .grid input{min-height:44px;padding:7px 8px;font-size:16px}
+#exercises .grid .label{font-size:10px;letter-spacing:.4px}
+#exercises .grid .set{font-size:12px}
+#exercises .rpe-label,#exercises .set-rpe{text-align:center}
+#exercises .set-rpe{color:#ffda44;font-size:14px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(min-width:480px){#exercises .grid{grid-template-columns:42px minmax(0,1fr) minmax(0,.85fr) minmax(58px,.5fr)}}

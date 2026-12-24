@@ -1,11 +1,13 @@
 'use strict';
 const $=id=>document.getElementById(id), D=JanDB;
+const recoveryMode=new URLSearchParams(location.search).get('recovery')==='1';
+if(recoveryMode){document.body.classList.add('recovery-mode');$('recoveryTools').hidden=false;}
 let state=D.fresh(),db,revision=0,edit=false,blocked=false,queue=Promise.resolve(),sequence=0,submitting=false;
 const key=(w=state.week,d=state.day)=>D.dataKey(w,d);
 const day=()=>state.records[key()];
 const submittedTotal=()=>Object.values(state.records).filter(r=>r.submitted).length;
 function banner(t,warn=false){$('dbBanner').textContent=t;$('dbBanner').classList.toggle('warn',warn);}
-function status(t){$('status').textContent=t;}
+function status(t){$('status').textContent=t;$('status').classList.toggle('visible-status',!['Saved to database','Saving…'].includes(t));}
 function setBlocked(t){blocked=true;status('Not saved');banner(t+' Your November history is unchanged. Export the current backup before refreshing.',true);$('app').querySelectorAll('input,button,select,textarea').forEach(x=>x.disabled=true);$('importFile').disabled=$('baselineFile').disabled=$('refreshBaseline').disabled=true;}
 function save(){
  if(blocked)return Promise.resolve(false);
@@ -149,7 +151,7 @@ async function init(){
   let warnings=[];
   if(stored.state)state=stored.state;
   else{const r=await D.getNovember();state.baseline=r.baseline;warnings=r.warnings;revision=await D.write(db,state,revision);}
-  $('app').hidden=false;$('export').disabled=false;$('importFile').disabled=false;$('refreshBaseline').disabled=false;$('baselineFile').disabled=false;render();status('Saved to database');originalBanner();if(warnings.length)banner($('dbBanner').textContent+' '+warnings.join(' '),true);
+  $('app').hidden=false;$('trainerExport').hidden=false;$('export').disabled=false;$('importFile').disabled=false;$('refreshBaseline').disabled=false;$('baselineFile').disabled=false;render();status('Saved to database');originalBanner();if(warnings.length)banner($('dbBanner').textContent+' '+warnings.join(' '),true);
  }catch(e){status('Database unavailable');banner('Cannot open January: '+e.message+'. November history remains unchanged.',true);}
 }
 init();

@@ -88,6 +88,10 @@ const JanDB=(()=>{
   });
  }
  function merge(current,incoming){const next=copy(current);let added=0,skipped=0;for(const [k,r] of Object.entries(incoming.records)){if(own(next.records,k)){skipped++;continue;}next.records[k]=copy(r);added++;}const b=mergeBaseline(next.baseline,incoming.baseline);next.baseline=b.baseline;if(!Object.keys(current.records).length&&added){next.week=incoming.week;next.day=incoming.day;}return {state:validate(next),added,skipped,baselineChanged:b.changed};}
- function reviewExport(s){const out=validate(s);return {...out,exportedAt:new Date().toISOString(),units:'kg',programme:program.map((d,i)=>({day:i+1,name:d.name,exercises:d.ex.map((x,e)=>({exercise:e,name:x[0],normalSets:x[1],targetReps:x[2]}))})),context:'Records have actual submission flags; baseline slots are November starting suggestions only; incomplete drafts are not completed workouts.'};}
+ function reviewExport(s,full=false){
+  const out=validate(s),through=full?12:out.week+1;
+  if(!full)out.records=Object.fromEntries(Object.entries(out.records).filter(([k])=>Number(k.split('-')[0])<through));
+  return {...out,exportedAt:new Date().toISOString(),exportedThroughWeek:through,exportScope:full?'full-backup':'through-selected-week',units:'kg',programme:program.map((d,i)=>({day:i+1,name:d.name,exercises:d.ex.map((x,e)=>({exercise:e,name:x[0],normalSets:x[1],targetReps:x[2]}))})),context:'Records have actual submission flags; baseline slots are November starting suggestions only; incomplete drafts are not completed workouts. A trainer export includes only records through the selected week; later database records are intentionally excluded.'};
+ }
  return {NAME,CYCLE,dataKey:P.dataKey,count:P.count,own,copy,complete:P.complete,fresh,blank,validate,open,read,write,getNovember,novemberFile,mergeBaseline,merge,reviewExport};
 })();

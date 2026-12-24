@@ -20,7 +20,6 @@ function originalBanner(){
  if(slots.length)banner('November starting values loaded: '+slots.length+' set slots'+(draft?' ('+draft+' from unsubmitted drafts)':'')+'. They are suggestions only; January starts with '+submittedTotal()+' submitted workouts.');
  else banner('No November records found in this browser. Import the private November backup to prefill January starting values.');
 }
-function dateRange(w){const start=new Date(Date.UTC(2027,0,4+7*w));const end=new Date(Date.UTC(2027,0,10+7*w));const fmt=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});return fmt.format(start)+' – '+fmt.format(end)+' '+end.getUTCFullYear();}
 function defaultValue(w,d,e,s,f){
  const ex=program[d].ex[e],field=e+'-'+s+'-'+f;
  // Preserve explicit prior January actuals before considering November starting suggestions.
@@ -52,6 +51,19 @@ function tabs(id,items,selected,change){
   b.onclick=()=>choose(i);b.onkeydown=ev=>{if(['ArrowLeft','ArrowRight'].includes(ev.key)){ev.preventDefault();const n=(i+(ev.key==='ArrowRight'?1:-1)+items.length)%items.length;choose(n);$(id).children[n]?.focus();}};list.append(b);
  });
 }
+function renderWeeks(){
+ const w=state.week,select=$('weekSelect');select.replaceChildren();
+ for(let i=0;i<12;i++){
+  const o=document.createElement('option'),completed=program.filter((_,d)=>state.records[key(i,d)]?.submitted).length;
+  o.value=String(i);o.textContent='Week '+(i+1)+' / 12'+(i===3?' · Easy':'')+(completed===3?' ✓':completed>0?' · '+completed+'/3':'');select.append(o);
+ }
+ select.value=String(w);select.disabled=blocked||submitting;$('prevWeek').disabled=blocked||submitting||w===0;$('nextWeek').disabled=blocked||submitting||w===11;
+ $('export').setAttribute('aria-label','Export for trainer, weeks 1 through '+(w+1));
+}
+function chooseWeek(i){if(blocked||submitting||!Number.isInteger(i)||i<0||i>11||i===state.week)return;edit=false;state.week=i;save();render();}
+$('prevWeek').onclick=()=>chooseWeek(state.week-1);
+$('nextWeek').onclick=()=>chooseWeek(state.week+1);
+$('weekSelect').onchange=e=>chooseWeek(Number(e.target.value));
 let celebrationTimer;
 function celebrate(){const layer=$('celebration');layer.hidden=false;clearTimeout(celebrationTimer);layer.querySelectorAll('.confetti').forEach(x=>x.remove());for(let i=0;i<36;i++){const p=document.createElement('span');p.className='confetti';p.setAttribute('aria-hidden','true');p.style.left=Math.random()*100+'%';p.style.background=['#ffda44','#0799ff','#fff'][i%3];p.style.animationDelay=Math.random()*.45+'s';layer.append(p);}celebrationTimer=setTimeout(()=>{layer.hidden=true;layer.querySelectorAll('.confetti').forEach(x=>x.remove());},3300);}
 function progress(){$('progress').textContent=submittedTotal()+' / 36 workouts submitted';}
@@ -76,15 +88,15 @@ async function submit(){
   program[d].ex.forEach((ex,e)=>{for(let s=0;s<2;s++){const f=e+'-'+s+'-kg';if(!D.own(easy.fields,f)||easy.autoEasy[f]){easy.fields[f]=String(Math.round(Number(r.fields[f])*.85*2)/2);easy.autoEasy[f]=true;}}});
   state.records[key(3,d)]=easy;
  }
- submitting=true;renderSubmit();$('weeks').querySelectorAll('button').forEach(x=>x.disabled=true);$('days').querySelectorAll('button').forEach(x=>x.disabled=true);$('app').querySelectorAll('input,select,textarea').forEach(x=>x.disabled=true);
+ submitting=true;renderSubmit();$('weeks').querySelectorAll('button,select').forEach(x=>x.disabled=true);$('days').querySelectorAll('button').forEach(x=>x.disabled=true);$('app').querySelectorAll('input,select,textarea').forEach(x=>x.disabled=true);
  const ok=await save();submitting=false;
  if(ok){edit=false;render();if(!old)celebrate();}else{$('dayStatus').textContent='Could not submit to database.';}
 }
 function render(){
  progress();const {week:w,day:d}=state;
- tabs('weeks',Array.from({length:12},(_,i)=>'Week '+(i+1)+(i===3?' · Easy':'')+(program.every((_,j)=>state.records[key(i,j)]?.submitted)?' ✓':'')),w,i=>state.week=i);
+ renderWeeks();
  tabs('days',program.map((p,i)=>p.short+(state.records[key(w,i)]?.submitted?' ✓':'')),d,i=>state.day=i);
- $('dates').textContent=dateRange(w);$('weekNote').textContent=w===3?'Easy week · 2 sets · −15% weight':'';
+ $('weekNote').textContent=w===3?'Easy week · 2 sets · −15% weight':'';
  $('heading').textContent=program[d].name;
  const list=$('exercises');list.replaceChildren();
  program[d].ex.forEach((ex,e)=>{
@@ -131,6 +143,7 @@ function render(){
 $('submitDay').onclick=submit;
 function download(file,data){const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
 $('export').onclick=()=>download('January-Strength-2027-trainer.json',D.reviewExport(state));
+$('exportFull').onclick=()=>download('January-Strength-2027-full-backup.json',D.reviewExport(state,true));
 $('importFile').onchange=async e=>{
  const file=e.target.files[0];e.target.value='';if(!file||blocked)return;
  try{
@@ -156,7 +169,7 @@ async function init(){
   let warnings=[];
   if(stored.state)state=stored.state;
   else{const r=await D.getNovember();state.baseline=r.baseline;warnings=r.warnings;revision=await D.write(db,state,revision);}
-  $('app').hidden=false;$('trainerExport').hidden=false;$('export').disabled=false;$('importFile').disabled=false;$('refreshBaseline').disabled=false;$('baselineFile').disabled=false;render();status('Saved to database');originalBanner();if(warnings.length)banner($('dbBanner').textContent+' '+warnings.join(' '),true);
+  $('app').hidden=false;$('trainerExport').hidden=false;$('export').disabled=false;$('exportFull').disabled=false;$('importFile').disabled=false;$('refreshBaseline').disabled=false;$('baselineFile').disabled=false;render();status('Saved to database');originalBanner();if(warnings.length)banner($('dbBanner').textContent+' '+warnings.join(' '),true);
  }catch(e){status('Database unavailable');banner('Cannot open January: '+e.message+'. November history remains unchanged.',true);}
 }
 init();

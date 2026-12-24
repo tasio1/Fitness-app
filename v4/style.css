@@ -20,3 +20,9 @@
 #exercises .rpe-label,#exercises .set-rpe{text-align:center}
 #exercises .set-rpe{color:#ffda44;font-size:14px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 @media(min-width:480px){#exercises .grid{grid-template-columns:42px minmax(0,1fr) minmax(0,.85fr) minmax(58px,.5fr)}}
+/* One compact week picker instead of twelve competing navigation tiles. */
+#weeks{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;align-items:stretch;margin:15px 0 12px}
+#weeks button{font-size:27px;font-weight:400;padding:4px;line-height:1;min-width:44px;min-height:48px;background:#454545}
+#weeks select{min-width:0;width:100%;font:inherit;font-weight:500;font-size:15px;border:0;border-radius:0;color:white;background:#0878c9;padding:10px 12px;min-height:48px;cursor:pointer}
+#weeks select option{background:#333;color:#fff}
+#weeks select:focus-visible{outline:2px solid #ffda44;outline-offset:2px}

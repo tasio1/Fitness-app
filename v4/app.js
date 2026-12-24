@@ -84,19 +84,19 @@ function render(){
  progress();const {week:w,day:d}=state;
  tabs('weeks',Array.from({length:12},(_,i)=>'Week '+(i+1)+(i===3?' · Easy':'')+(program.every((_,j)=>state.records[key(i,j)]?.submitted)?' ✓':'')),w,i=>state.week=i);
  tabs('days',program.map((p,i)=>p.short+(state.records[key(w,i)]?.submitted?' ✓':'')),d,i=>state.day=i);
- $('dates').textContent=dateRange(w);$('weekNote').textContent=w===3?'Easy week · 2 sets · −15% weight':'Starting values are suggestions, not completed workouts. Adjust to your effort and form before submitting.';
+ $('dates').textContent=dateRange(w);$('weekNote').textContent=w===3?'Easy week · 2 sets · −15% weight':'';
  $('heading').textContent=program[d].name;
  const list=$('exercises');list.replaceChildren();
  program[d].ex.forEach((ex,e)=>{
   const card=document.createElement('article');card.className='exercise';
-  card.innerHTML='<div class="title"><span class="num"></span><h3></h3></div><p class="target"></p><div class="grid"><span></span><span class="label">Weight · kg</span><span class="label">Reps done</span></div>';
+  card.innerHTML='<div class="title"><span class="num"></span><h3></h3></div><p class="target"></p><div class="grid"><span></span><span class="label">Weight · kg</span><span class="label">Reps</span><span class="label rpe-label" title="Suggested RPE">RPE</span></div>';
   card.querySelector('.num').textContent=String(e+1).padStart(2,'0');card.querySelector('h3').textContent=ex[0];card.querySelector('.target').textContent=D.count(w,ex)+' sets × '+ex[2]+' reps'+(ex[0]==='Lat pulldown'?' · Your usual machine':'');
   const grid=card.querySelector('.grid');
   for(let s=0;s<D.count(w,ex);s++){
    const label=document.createElement('span');label.className='set';label.textContent='Set '+(s+1);grid.append(label);
    for(const f of ['kg','reps']){
     const i=document.createElement('input'),field=e+'-'+s+'-'+f;
-    i.type='number';i.min=f==='kg'?'0':'1';i.step=f==='kg'?'any':'1';i.max=f==='kg'?'100000':'10000';i.inputMode=f==='kg'?'decimal':'numeric';i.value=displayValue(w,d,e,s,f);i.placeholder=f==='kg'?'Enter kg':'Enter reps';i.disabled=blocked||submitting||!!day()?.submitted&&!edit;i.dataset.field=field;i.setAttribute('aria-label',ex[0]+', set '+(s+1)+', '+(f==='kg'?'weight in kilograms':'reps done'));
+    i.type='number';i.min=f==='kg'?'0':'1';i.step=f==='kg'?'any':'1';i.max=f==='kg'?'100000':'10000';i.inputMode=f==='kg'?'decimal':'numeric';i.value=displayValue(w,d,e,s,f);i.placeholder=f==='kg'?'kg':'reps';i.disabled=blocked||submitting||!!day()?.submitted&&!edit;i.dataset.field=field;i.setAttribute('aria-label',ex[0]+', set '+(s+1)+', '+(f==='kg'?'weight in kilograms':'reps done'));
     i.oninput=()=>{
      if(blocked||submitting)return;
      if(!i.validity.valid){i.setAttribute('aria-invalid','true');status('Enter a valid number');return;}
@@ -106,7 +106,10 @@ function render(){
      state.records[key(w,d)]=r;save();progress();renderSubmit();
     };grid.append(i);
    }
+   const suggested=document.createElement('span');suggested.className='set-rpe';suggested.textContent=w===3?'6–7':'7–8';suggested.setAttribute('aria-label',ex[0]+', set '+(s+1)+', suggested RPE '+suggested.textContent);grid.append(suggested);
   }
+  // Existing feedback and historical provenance remain accessible only in recovery mode.
+  if(recoveryMode){
   const sources=document.createElement('p');sources.className='origin';
   if(w===0&&!day()?.submitted){const origins=Array.from({length:D.count(w,ex)},(_,j)=>state.baseline.slots[d+'-'+e+'-'+j]).filter(Boolean);if(origins.length)sources.textContent='November starting values: '+[...new Set(origins.map(x=>'W'+(x.week+1)+(x.submitted?' submitted':' draft')))].join(', ')+'. Confirm before training.';}
   if(sources.textContent)card.append(sources);
@@ -114,7 +117,9 @@ function render(){
   const l=document.createElement('label');l.className='rir';l.textContent='Last-set RIR (optional)';
   const rinput=document.createElement('input');rinput.type='number';rinput.min='0';rinput.max='10';rinput.step='1';rinput.inputMode='numeric';rinput.value=day()?.rir?.[e]??'';rinput.placeholder='0–10';rinput.setAttribute('aria-label',ex[0]+' last-set reps in reserve');rinput.disabled=blocked||submitting||!!day()?.submitted&&!edit;
   rinput.oninput=()=>{if(!rinput.validity.valid){rinput.setAttribute('aria-invalid','true');status('Enter RIR from 0 to 10 or leave it blank');return;}rinput.removeAttribute('aria-invalid');const value=rinput.value===''?undefined:Number(rinput.value);updateFeedback(w,d,r=>{if(value===undefined)delete r.rir[e];else r.rir[e]=value;});effort.textContent=effortText(w,value);};
-  l.append(rinput);card.append(l);list.append(card);
+  l.append(rinput);card.append(l);
+  }
+  list.append(card);
  });
  const locked=blocked||submitting||!!day()?.submitted&&!edit;
  $('recovery').value=day()?.recovery??'';$('sessionNotes').value=day()?.notes??'';

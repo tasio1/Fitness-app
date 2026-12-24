@@ -9,3 +9,5 @@ Effort guide: normal sessions target roughly RPE 7–8 (2–3 reps in reserve); 
 Export for trainer creates a private JSON file with current-cycle actual workout records, optional feedback, programme definitions, submission timestamps, and November suggestion provenance. Share the file with the trainer in private; the browser database is local, not cloud-synced. No personal data uploads, network requests, telemetry, browser sign-in, or new costs. Never commit workout exports to the public repository. All older app paths and databases are left intact.
 
 The regular workout view keeps only Export for trainer beneath Submit/Edit day; routine migration and storage details are visually hidden, while write failures remain visible. If an import, November-baseline refresh or history link is ever needed, open /Fitness-app/v4/?recovery=1 using the same browser. This opens the recovery controls without changing the database.
+
+The regular workout grid shows compact weight and reps fields with suggested RPE in each set row. Historical provenance and optional actual last-set RIR remain in the explicit recovery view; existing recorded values and export schema are preserved.
